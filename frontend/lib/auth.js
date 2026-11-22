@@ -14,7 +14,7 @@ export function friendlyAuthError(error) {
     return "Too many attempts. Please wait a few minutes and try again.";
   }
   if (error?.name === "AuthRetryableFetchError" || message.includes("failed to fetch")) {
-    return "Could not reach the sign-in service. Check your internet connection.";
+    return "Could not reach the sign-in service. Check your internet connection, and that NEXT_PUBLIC_SUPABASE_URL in frontend/.env.local is your real Supabase address. Then restart npm run dev.";
   }
   if (message.includes("password")) return error.message;
   return "Something went wrong. Please try again.";

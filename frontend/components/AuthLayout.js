@@ -21,10 +21,10 @@ export function SetupNotice() {
         <Brand />
         <h1>Sign-in is not set up yet</h1>
         <p className="auth-sub">
-          This app needs your Supabase project details. Copy <code>.env.local.example</code> to{" "}
-          <code>.env.local</code>, fill in <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-          <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, then restart <code>npm run dev</code>. The steps are in{" "}
-          <code>docs/SETUP.md</code>.
+          This app needs your real Supabase project details. Copy <code>.env.local.example</code> to{" "}
+          <code>.env.local</code>, replace the example text in <code>NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+          <code>NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code> with your own values, then stop and restart{" "}
+          <code>npm run dev</code>. The steps are in <code>docs/SETUP.md</code>.
         </p>
       </div>
     </div>

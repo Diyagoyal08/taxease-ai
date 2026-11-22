@@ -1,10 +1,15 @@
 import { createClient } from "@supabase/supabase-js";
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// Supabase's newer "publishable" key and the older "anon" key both work here.
+const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const REMEMBER_KEY = "taxease.remember";
 
-export const isSupabaseConfigured = Boolean(URL && ANON_KEY);
+// The example file contains placeholder text such as "your-project-ref". That counts as "not filled in yet".
+const isPlaceholder = (value) => /your-|paste|example|xxx/i.test(value);
+
+export const isSupabaseConfigured =
+  Boolean(URL && ANON_KEY) && /^https?:\/\//.test(URL) && !isPlaceholder(URL) && !isPlaceholder(ANON_KEY);
 export const googleEnabled = process.env.NEXT_PUBLIC_ENABLE_GOOGLE === "true";
 
 // "Remember me" on: the session survives closing the browser (localStorage).

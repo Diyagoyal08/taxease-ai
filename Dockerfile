@@ -8,5 +8,5 @@ RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend backend
 COPY data data
 WORKDIR /app/backend
-# Settings (SUPABASE_URL, FRONTEND_ORIGIN, HF_TOKEN...) come from the host's environment variables, not from a file.
+# Settings (SUPABASE_URL, FRONTEND_ORIGIN, LLM_API_KEY...) come from the host's environment variables, not from a file.
 CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]

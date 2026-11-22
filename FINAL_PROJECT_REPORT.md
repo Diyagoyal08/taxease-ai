@@ -167,3 +167,46 @@ npm run lint
 npm run build
 ```
 Database setup: paste `database/schema.sql` into the Supabase SQL Editor. Full steps: `docs/SETUP.md`.
+
+## 11. Update: language model provider switch
+
+Hugging Face's free credits ran out (HTTP 402), so the assistant now works with any "chat completions" service,
+chosen in `backend/.env`: Groq (default), Google Gemini or Ollama (local). Hugging Face support and the
+`huggingface_hub` dependency were removed; the `openai` client library is used instead.
+
+| Change | Where |
+|---|---|
+| Provider presets and `LLM_*` settings, 25-second timeout, one retry, missing-setting message | `backend/answerer.py` |
+| `check_llm.py`: tests the key without logging in; never prints it; explains common errors | `backend/check_llm.py` |
+| Step-by-step guide | `docs/LLM.md` |
+| 16 new tests using the real client against a fake provider (request format, key handling, retry, timeout, wrong key, wrong model, rate limit, unreachable server, the checker script) | `backend/test_llm_settings.py` |
+
+Backend tests now: **141 passed** (119 before the provider switch, plus 22).
+
+Not tested: the real Groq, Gemini and Ollama services (no keys were available). The built-in Groq model name and the
+Ollama model name come from public documentation and can go out of date; `check_llm.py` reports a wrong model name
+as `NotFoundError (HTTP 404)`.
+
+### 11.1 Follow-up fixes after the first real run
+
+| Problem you hit | Cause | Fix |
+|---|---|---|
+| `check_llm.py`: model `llama-3.3-70b-versatile` not found | Groq retired that model for free keys on 16 August 2026. My default was out of date | Default is now `openai/gpt-oss-120b`; `check_llm.py` lists the models your key can use; "reasoning" models get a short thinking budget; an empty answer is reported as `EmptyAnswer` instead of looking like a refusal |
+| Sign-up said "Could not reach the sign-in service" | `frontend/.env.local` still held the example text (`your-project-ref`), so the browser had no real server to contact | Example text now counts as "not set up" and shows setup instructions; the error message names the setting to check; the newer `sb_publishable_` key name is supported (the older anon key still works) |
+
+Tested: 6 more backend tests (141 total); lint; production build; the 49 sign-in checks again after the change;
+placeholder values show the setup notice on three pages; an unreachable real-looking address shows the new message.
+Not tested: real Groq (the new default name comes from Groq's published deprecation notice and has not been tried
+with a key) and real Supabase.
+
+### 11.2 Fixes after your own audit run (Python 3.14, Windows)
+
+Your audit passed almost everything and found two real bugs in my code:
+
+| Bug | Fix |
+|---|---|
+| One test failed whenever a real `backend/.env` existed: the checker script loaded your real key instead of seeing "missing" | The test now runs the script with every `LLM_` setting forced empty, so your `.env` cannot leak into tests |
+| `check_llm.py` crashed on the Windows console right after "IT WORKS" when the answer held a character such as the rupee sign | The script now prints UTF-8 and never crashes on unprintable characters (regression test included, shown to fail without the fix) |
+| Hardening found on the way: an empty `LLM_TIMEOUT_SECONDS=` or `LLM_PROVIDER=` line in `.env` crashed or misbehaved | Empty or mistyped values now fall back to the defaults (4 new tests) |
+
+Backend tests now: **146 passed**, with and without a `.env` present (141 passed on your Python 3.14 environment before these fixes, apart from the one `.env`-dependent test).

@@ -7,6 +7,6 @@ reportlab==5.1.0
 pillow==13.0.0
 pytesseract==0.3.13
 scikit-learn==1.9.1
-huggingface_hub==2.4.0
+openai>=3,<4
 python-dotenv==1.2.4
 PyJWT[crypto]>=2.7,<3

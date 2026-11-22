@@ -9,8 +9,11 @@ a convenience: the real checks are in the backend and the database.
 
 1. Create a free account at supabase.com and click **New project**. Choose a name, a strong database password
    (keep it in a password manager; you will not need it here) and a region near you.
-2. Open **Project Settings > API**. Copy the **Project URL** and the **anon / publishable key**. These two are
-   safe in the website. Never use the `service_role` or secret key in the website or in Git.
+2. Click the **Connect** button at the top of the project, or open **Settings > API Keys**. Copy the
+   **Project URL** (it looks like `https://abcdefghijklmnop.supabase.co`) and the **publishable key** (it starts
+   with `sb_publishable_`; if you do not see one, click **Create new API Keys**). Older projects show an "anon" key
+   instead, which also works. These two are safe in the website. Never use the secret or `service_role` key in the
+   website or in Git.
 
 ## 2. Create the tables and rules
 
@@ -38,8 +41,10 @@ which you have). Set `FRONTEND_ORIGIN` to the website address. The backend is al
 
 ## 5. Configure the website
 
-Copy `frontend/.env.local.example` to `frontend/.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and
-`NEXT_PUBLIC_SUPABASE_ANON_KEY`. If you forget, every page shows "Sign-in is not set up yet" instead of breaking.
+Copy `frontend/.env.local.example` to `frontend/.env.local`. Open it and **replace the example text**
+(`https://your-project-ref.supabase.co` and `your-publishable-key`) with your own two values, with no quotes. Then
+**stop `npm run dev` with Ctrl+C and start it again**: the website only reads this file when it starts.
+If the values are missing or still the example text, every page shows "Sign-in is not set up yet".
 
 ## 6. Make yourself an administrator
 
@@ -74,7 +79,8 @@ project was assembled.
 
 | What you see | What to do |
 |---|---|
-| "Sign-in is not set up yet" | Fill in `frontend/.env.local`, restart `npm run dev` |
+| "Sign-in is not set up yet" | Fill in `frontend/.env.local` with your real values, restart `npm run dev` |
+| "Could not reach the sign-in service" | The Supabase address in `frontend/.env.local` is wrong or still the example text. Copy it again from the dashboard, restart `npm run dev` |
 | Confirmation email never arrives | Check spam; wait; or add SMTP (see section 3) |
 | The email link says it is not valid | Open it in the same browser you signed up in, within an hour, or request a new one |
 | Every page says "Your session expired" | `SUPABASE_URL` in `backend/.env` must equal the website's Supabase URL, then restart the backend |

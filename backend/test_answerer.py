@@ -6,7 +6,7 @@ PASSAGES = [{"text": "ITR-1 can be filed by a resident individual whose total in
 
 
 class FakeClient:
-    """Pretends to be the Hugging Face client, so tests cost nothing."""
+    """Pretends to be the language-model client, so tests cost nothing."""
 
     def __init__(self, reply=None, error=None):
         self.reply, self.error, self.calls = reply, error, 0

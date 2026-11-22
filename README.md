@@ -33,17 +33,17 @@ Browser (Next.js, frontend/)
 Supabase Auth  -- token -->  Browser  ------------------>  FastAPI (backend/)
 Supabase Postgres (profiles + Row Level Security)            |  checks the token on EVERY request (auth.py)
    ^                                                         |  tax, documents, GST, search: local Python code
-   |  3. profile reads/updates, protected by database rules  |  assistant answers: Hugging Face (optional)
+   |  3. profile reads/updates, protected by database rules  |  assistant answers: a free LLM service (optional)
    +---------------------------------------------------------+
 ```
 
-More detail: `docs/ARCHITECTURE.md`. Endpoints: `docs/API.md`. Database: `docs/DATABASE.md`.
+More detail: `docs/ARCHITECTURE.md`. Endpoints: `docs/API.md`. Database: `docs/DATABASE.md`. Language model: `docs/LLM.md`.
 
 ## Technology
 
 Next.js 16 (React 19, plain CSS, Manrope font) | FastAPI, Python 3.12+ | Supabase (Auth, PostgreSQL, Row Level
-Security) | Tesseract OCR, pdfplumber, scikit-learn (TF-IDF search), ReportLab | Hugging Face Inference Providers
-(optional).
+Security) | Tesseract OCR, pdfplumber, scikit-learn (TF-IDF search), ReportLab | A free language-model service
+(Groq, Gemini or Ollama; optional).
 
 ## Folder layout
 
@@ -67,7 +67,7 @@ the TF-IDF search, rule-based extraction, OCR and a hosted language model. They 
   folder `C:\Program Files\Tesseract-OCR\` is found automatically. macOS: `brew install tesseract`.
   Linux: `sudo apt install tesseract-ocr`.
 - A free Supabase project (steps in `docs/SETUP.md`)
-- Optional: a Hugging Face token for written answers
+- Optional: a free API key (Groq or Gemini) or Ollama for written answers (`docs/LLM.md`)
 
 ## Install and run (Windows PowerShell; adjust paths on other systems)
 
@@ -78,13 +78,13 @@ the TF-IDF search, rule-based extraction, OCR and a hosted language model. They 
    cd backend
    python -m venv venv
    .\venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-   copy .env.example .env          # then fill in SUPABASE_URL (and HF_TOKEN if you have one)
+   copy .env.example .env          # then fill in SUPABASE_URL (and the LLM_ lines, see docs/LLM.md)
    .\venv\Scripts\python.exe -m uvicorn main:app --reload
    ```
 3. **Frontend** (second terminal)
    ```
    cd frontend
-   copy .env.local.example .env.local     # then fill in the two Supabase values
+   copy .env.local.example .env.local     # then replace the example text with your two Supabase values
    npm install
    npm run dev
    ```
@@ -98,12 +98,12 @@ the TF-IDF search, rule-based extraction, OCR and a hosted language model. They 
 | `backend/.env` | `SUPABASE_URL` | Required. Used to verify login tokens |
 | | `SUPABASE_JWT_SECRET` | Only for projects using the older shared-secret signing |
 | | `FRONTEND_ORIGIN` | The one website address allowed to call the API |
-| | `HF_TOKEN`, `HF_MODEL` | Optional. Written answers in the assistant |
-| `frontend/.env.local` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public Supabase values |
+| | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Optional. Written answers in the assistant (`docs/LLM.md`) |
+| `frontend/.env.local` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public Supabase values (the older `..._ANON_KEY` name also works) |
 | | `NEXT_PUBLIC_API_URL` | Where the backend runs (default `http://127.0.0.1:8000`) |
 | | `NEXT_PUBLIC_ENABLE_GOOGLE` | `true` only after Google is set up in Supabase |
 
-Never put the Supabase `service_role` key or your Hugging Face token in the frontend or in Git.
+Never put the Supabase `service_role` key or your language-model key in the frontend or in Git.
 
 ## Authentication workflow
 
@@ -118,7 +118,7 @@ Never put the Supabase `service_role` key or your Hugging Face token in the fron
 ## Testing
 
 ```
-cd backend && .\venv\Scripts\python.exe -m pytest          # 119 tests
+cd backend && .\venv\Scripts\python.exe -m pytest          # 146 tests
 cd frontend && npm run lint && npm run build               # lint and production build
 cd database && python3 test_rls.py                         # database rules; needs a local PostgreSQL
 cd backend && .\venv\Scripts\python.exe eval_retrieval.py  # search quality on data/eval_questions.json
@@ -136,6 +136,6 @@ What was run, and what could not be, is listed in `FINAL_PROJECT_REPORT.md`.
 | "Your session expired" after every login | `SUPABASE_URL` in `backend/.env` must be exactly the website's Supabase URL |
 | CORS error in the browser console | `FRONTEND_ORIGIN` must equal the website address exactly (no trailing slash) |
 | Scans and photos are not read | Install Tesseract and make sure it is on the PATH |
-| Assistant shows passages but no written answer | `HF_TOKEN` missing, or the free monthly credits are used up (HTTP 402) |
+| Assistant shows passages but no written answer | Run `python check_llm.py` in `backend`; it says what is wrong (`docs/LLM.md`) |
 | Confirmation email never arrives | Check spam; Supabase's built-in sender allows very few emails per hour |
 | `npm install` fails | Check `node --version` (20.9 or newer) |

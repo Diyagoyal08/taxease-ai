@@ -8,7 +8,7 @@
 | `backend/` | FastAPI | The real security boundary for tax features: checks every request's token, validates input, runs all calculations and document reading |
 | Supabase Auth | hosted | Accounts, email confirmation, password reset, signed tokens |
 | Supabase Postgres | hosted | `profiles` table with Row Level Security (see `DATABASE.md`) |
-| Hugging Face | hosted, optional | Writes the assistant's answer from retrieved passages |
+| Language-model service | hosted (Groq, Gemini) or local (Ollama), optional | Writes the assistant's answer from retrieved passages |
 
 ## Where the rules are enforced
 
@@ -39,8 +39,8 @@ adds the token, and handles an expired session), `lib/auth.js` (Supabase sign-in
 
 1. `data/knowledge/*.pdf` are split into overlapping chunks and indexed with TF-IDF when first needed.
 2. A question retrieves the best 3 passages above a score threshold.
-3. With a Hugging Face token, a language model is told to answer only from those passages, cite `[1]`, `[2]`,
-   and reply `NOT_FOUND` if they do not contain the answer. Without one, or when credits run out, the passages
+3. With a language-model key (`docs/LLM.md`), the model is told to answer only from those passages, cite `[1]`, `[2]`,
+   and reply `NOT_FOUND` if they do not contain the answer. Without one, or when a limit is reached, the passages
    are still shown.
 4. The model never calculates tax. Calculations come from `tax_engine.py`.
 
