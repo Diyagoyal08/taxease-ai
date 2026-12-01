@@ -23,7 +23,16 @@ from validators import validate_gstin, validate_pan
 logger = logging.getLogger("taxease")
 
 # Every endpoint needs a signed-in user (see auth.py). Only the health check at "/" is public.
-app = FastAPI(title="TaxEase AI", dependencies=[Depends(require_user)])
+# The interactive API pages (/docs, /redoc, /openapi.json) are off unless ENABLE_API_DOCS=true, so a live
+# website does not publish a map of the API.
+docs_enabled = os.environ.get("ENABLE_API_DOCS", "").strip().lower() in ("1", "true", "yes")
+app = FastAPI(
+    title="TaxEase AI",
+    dependencies=[Depends(require_user)],
+    docs_url="/docs" if docs_enabled else None,
+    redoc_url="/redoc" if docs_enabled else None,
+    openapi_url="/openapi.json" if docs_enabled else None,
+)
 
 # Only the website may call this API from a browser. Set FRONTEND_ORIGIN in .env for your real address.
 app.add_middleware(

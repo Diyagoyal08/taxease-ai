@@ -1,3 +1,7 @@
+import subprocess
+import sys
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 import answerer
@@ -65,3 +69,19 @@ def test_usage_limit_gets_a_friendly_message(monkeypatch):
 def test_search_endpoint_rejects_silly_parameters():
     assert client.get("/knowledge/search", params={"q": "x"}).status_code == 422
     assert client.get("/knowledge/search", params={"q": "tax", "k": 500}).status_code == 422
+
+
+def docs_status(enable):
+    """Start the app in a clean child process and ask for /docs (the child cannot see your real .env)."""
+    code = "from fastapi.testclient import TestClient; import main; print(TestClient(main.app).get('/docs').status_code)"
+    done = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).parent, capture_output=True, text=True, timeout=120,
+                          env={**__import__("os").environ, "ENABLE_API_DOCS": enable})
+    return done.stdout.strip().splitlines()[-1]
+
+
+def test_api_docs_are_off_by_default():
+    assert docs_status("") == "404"
+
+
+def test_api_docs_can_be_switched_on():
+    assert docs_status("true") == "200"

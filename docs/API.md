@@ -1,7 +1,7 @@
 # API reference
 
-Base address: `http://127.0.0.1:8000`. Interactive docs: `/docs` (the page opens without a login, but every
-endpoint except `/` needs one).
+Base address: `http://127.0.0.1:8000`. Interactive docs (`/docs`, `/redoc`) are **off by default**; set `ENABLE_API_DOCS=true` in `backend/.env` to
+turn them on while developing. Every endpoint except `/` needs a login.
 
 **Every endpoint except `GET /` needs the header `Authorization: Bearer <access token>`** from Supabase Auth.
 
@@ -31,5 +31,5 @@ endpoint except `/` needs one).
 Notes:
 - `form16` and `bills` read the file from a temporary location and delete it straight away. Files are never stored.
 - `chat`: when the language model is unavailable, `answered` is false, `sources` still lists the matching
-  passages, and `error` holds only a short code such as `HfHubHTTPError (HTTP 402)`. Full details go to the
+  passages, and `error` holds only a short code such as `RateLimitError (HTTP 429)`. Full details go to the
   server log, not to the browser.

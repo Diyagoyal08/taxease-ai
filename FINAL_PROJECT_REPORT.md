@@ -210,3 +210,24 @@ Your audit passed almost everything and found two real bugs in my code:
 | Hardening found on the way: an empty `LLM_TIMEOUT_SECONDS=` or `LLM_PROVIDER=` line in `.env` crashed or misbehaved | Empty or mistyped values now fall back to the defaults (4 new tests) |
 
 Backend tests now: **146 passed**, with and without a `.env` present (141 passed on your Python 3.14 environment before these fixes, apart from the one `.env`-dependent test).
+
+### 11.3 Fixes after the full code review (Copilot review plus my own edge-case tests)
+
+Copilot's review found no contract mismatches between the website and the backend and confirmed 146 passing
+tests, a clean lint and build, 0 production vulnerabilities and correct login protection. Its findings and my own
+checks led to these changes:
+
+| Finding | Change |
+|---|---|
+| Rate limiter never forgot people who stopped asking (memory growth) | Idle people are removed every 500 calls; people inside the window are never removed (2 tests) |
+| Retrieved text and the question were mixed into one prompt (prompt-injection risk) | Sources and question are wrapped in tags, the model is told they are data, and look-alike tags are stripped. This reduces the risk; it is not a guarantee (2 tests) |
+| Profile page ignored a failure of the second name update | The page now says the name was saved but the sidebar may be out of date; checked in a real browser |
+| Unused import in a test; `python3` in Windows docs; `HfHubHTTPError` in the API docs | Cleaned up; the database test is now described as Linux, macOS or WSL only |
+| **My own edge-case tests:** a place-of-supply typed as " 08 " or "8" gave a false "wrong tax type" error | State codes are trimmed and padded before comparing (2 tests) |
+| `/docs`, `/redoc` and `/openapi.json` were public | Off unless `ENABLE_API_DOCS=true` (2 tests) |
+
+Edge cases checked by hand and found correct: tax at exactly ₹12,00,000 and ₹5,00,000 taxable income, the
+marginal-relief zone, a salary below the standard deduction, deductions larger than salary, the GST rate change on
+22 September 2025, lowercase and padded GSTINs.
+
+Backend tests now: **154 passed**, with and without a real `.env` present.

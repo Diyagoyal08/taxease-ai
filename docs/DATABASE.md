@@ -39,9 +39,10 @@ They sign out and in again to receive a token with the new role.
 
 ## Tests
 
-`python3 database/test_rls.py` creates a throwaway PostgreSQL database, imitates Supabase's `auth` schema, runs
+`python3 database/test_rls.py` (Linux, macOS, or WSL on Windows) creates a throwaway PostgreSQL database, imitates Supabase's `auth` schema, runs
 `schema.sql` twice, and checks 17 rules (isolation between users, column limits, admin read, no anonymous
-access, name length, signup trigger). It needs a local PostgreSQL and the `postgres` system user.
+access, name length, signup trigger). It needs a local PostgreSQL and the `postgres` system user, so it does not
+run on plain Windows. The same rules can be checked by hand in the Supabase SQL Editor.
 
 ## Not built yet
 

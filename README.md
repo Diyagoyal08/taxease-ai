@@ -98,6 +98,7 @@ the TF-IDF search, rule-based extraction, OCR and a hosted language model. They 
 | `backend/.env` | `SUPABASE_URL` | Required. Used to verify login tokens |
 | | `SUPABASE_JWT_SECRET` | Only for projects using the older shared-secret signing |
 | | `FRONTEND_ORIGIN` | The one website address allowed to call the API |
+| | `ENABLE_API_DOCS` | `true` shows the interactive API pages at `/docs` (off by default) |
 | | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Optional. Written answers in the assistant (`docs/LLM.md`) |
 | `frontend/.env.local` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Public Supabase values (the older `..._ANON_KEY` name also works) |
 | | `NEXT_PUBLIC_API_URL` | Where the backend runs (default `http://127.0.0.1:8000`) |
@@ -118,9 +119,9 @@ Never put the Supabase `service_role` key or your language-model key in the fron
 ## Testing
 
 ```
-cd backend && .\venv\Scripts\python.exe -m pytest          # 146 tests
+cd backend && .\venv\Scripts\python.exe -m pytest          # 154 tests
 cd frontend && npm run lint && npm run build               # lint and production build
-cd database && python3 test_rls.py                         # database rules; needs a local PostgreSQL
+cd database && python3 test_rls.py                         # database rules; Linux, macOS or WSL with PostgreSQL (not plain Windows)
 cd backend && .\venv\Scripts\python.exe eval_retrieval.py  # search quality on data/eval_questions.json
 ```
 
@@ -133,6 +134,7 @@ What was run, and what could not be, is listed in `FINAL_PROJECT_REPORT.md`.
 | Sidebar says "Backend not running" | Start the backend and wait a few seconds |
 | Every page says "Sign-in is not set up yet" | Fill in `frontend/.env.local`, restart `npm run dev` |
 | 503 "Sign-in is not configured on the server" | `SUPABASE_URL` is missing in `backend/.env` |
+| `/docs` shows "Not Found" | The interactive API pages are off by default. Set `ENABLE_API_DOCS=true` in `backend/.env` and restart |
 | "Your session expired" after every login | `SUPABASE_URL` in `backend/.env` must be exactly the website's Supabase URL |
 | CORS error in the browser console | `FRONTEND_ORIGIN` must equal the website address exactly (no trailing slash) |
 | Scans and photos are not read | Install Tesseract and make sure it is on the PATH |

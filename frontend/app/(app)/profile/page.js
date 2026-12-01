@@ -46,12 +46,17 @@ export default function ProfilePage() {
     setBusy("name");
     const supabase = getSupabase();
     const { error } = await supabase.from("profiles").update({ full_name: clean }).eq("id", user.id);
-    if (!error) await supabase.auth.updateUser({ data: { full_name: clean } });
+    // The name is also kept in the sign-in record so the sidebar can show it. That second step can fail alone.
+    const syncError = error ? null : (await supabase.auth.updateUser({ data: { full_name: clean } })).error;
     setBusy("");
     if (error) return setNameMessage({ kind: "error", text: friendlyAuthError(error) });
     setSavedName(clean);
     setTypedName(null);
-    setNameMessage({ kind: "ok", text: "Your name was updated." });
+    setNameMessage(
+      syncError
+        ? { kind: "warn", text: "Your name was saved, but the sidebar may show the old name until you sign in again." }
+        : { kind: "ok", text: "Your name was updated." }
+    );
   }
 
   async function savePassword(event) {

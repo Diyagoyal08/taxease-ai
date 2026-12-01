@@ -14,6 +14,14 @@ def close(a, b):
     return abs(a - b) <= 1
 
 
+def normalize_place(value):
+    """A state code as two characters: ' 8 ' becomes '08'. Blank becomes None."""
+    text = str(value or "").strip().upper()
+    if not text:
+        return None
+    return text.zfill(2) if text.isdigit() else text
+
+
 def check_invoice(inv, today=None):
     """Check one invoice. Returns a list of issues."""
     today = today or date.today()
@@ -62,7 +70,7 @@ def check_invoice(inv, today=None):
     sgst = float(inv.get("sgst") or 0)
     igst = float(inv.get("igst") or 0)
     supplier_state = supplier["state_code"]
-    place = inv.get("place_of_supply") or (buyer["state_code"] if buyer else None)
+    place = normalize_place(inv.get("place_of_supply")) or (buyer["state_code"] if buyer else None)
 
     if supplier_state and place:
         if supplier_state == place:

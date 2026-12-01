@@ -83,3 +83,12 @@ def test_duplicate_invoice_is_flagged():
     second = {i["code"] for i in result["results"][1]["issues"]}
     assert "DUPLICATE" not in first
     assert "DUPLICATE" in second
+
+def test_state_code_with_spaces_or_no_leading_zero_is_not_a_false_error():
+    assert check_invoice(good(place_of_supply=" 08 "), TODAY) == []
+    assert check_invoice(good(place_of_supply="8"), TODAY) == []
+
+
+def test_blank_place_of_supply_falls_back_to_the_buyers_state():
+    assert check_invoice(good(place_of_supply="   "), TODAY) == []
+    assert "WRONG_TAX_TYPE" in codes(good(place_of_supply="  ", buyer_gstin=BUYER_OTHER))
